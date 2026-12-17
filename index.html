@@ -101,6 +101,10 @@
         <div><label>कितना पैसा (₹)</label><input type="number" id="expAmt" placeholder="500" /></div>
         <div><label>तारीख़</label><input type="date" id="expDate" /></div>
       </div>
+      <div id="personalNoteWrap" style="display:none; margin-top:8px;">
+        <label>विवरण / नाम (किसको दिया या कहाँ खर्च हुआ)</label>
+        <input type="text" id="expNote" placeholder="जैसे: रमेश को दिए / नाश्ता..." />
+      </div>
       <button type="button" class="btn-add-inside" id="expSaveBtn" onclick="saveExpenseInsideBox()">✔ बॉक्स में जोड़ें</button>
     </div>
     <div class="history-title">📋 पुरानी हिस्ट्री (बदलें या हटाएं)</div>
@@ -192,7 +196,9 @@
     document.getElementById('expFormHeading').innerText = '➕ नया खर्च जोड़ें';
     document.getElementById('expSaveBtn').innerText = '✔ बॉक्स में जोड़ें';
     document.getElementById('expAmt').value = '';
+    document.getElementById('expNote').value = '';
     document.getElementById('expDate').valueAsDate = new Date();
+    document.getElementById('personalNoteWrap').style.display = (catId === 'personal') ? 'block' : 'none';
     renderFolderHistory();
     document.getElementById('folderModal').classList.add('open');
   }
@@ -204,9 +210,10 @@
     const list = document.getElementById('boxHistoryList');
     list.innerHTML = items.length ? '' : '<p style="text-align:center;color:#64748b;font-weight:700;">अभी कोई खर्च नहीं है।</p>';
     items.slice().reverse().forEach(item => {
+      const titleText = (activeCatId === 'personal' && item.note) ? item.note : cat.name;
       const div = document.createElement('div');
       div.className = 'history-item';
-      div.innerHTML = '<div><div class="h-title">' + cat.name + '</div><div class="h-meta">📅 ' + item.date + '</div></div><div class="h-actions"><span class="h-amount" style="color:#dc2626;">-₹' + item.amt.toLocaleString('en-IN') + '</span><button type="button" class="edit-btn" onclick="startEditExpense(' + item.id + ')">✏️</button><button type="button" class="del-btn" onclick="deleteExpense(' + item.id + ')">✕</button></div>';
+      div.innerHTML = '<div><div class="h-title">' + titleText + '</div><div class="h-meta">📅 ' + item.date + '</div></div><div class="h-actions"><span class="h-amount" style="color:#dc2626;">-₹' + item.amt.toLocaleString('en-IN') + '</span><button type="button" class="edit-btn" onclick="startEditExpense(' + item.id + ')">✏️</button><button type="button" class="del-btn" onclick="deleteExpense(' + item.id + ')">✕</button></div>';
       list.appendChild(div);
     });
   }
@@ -216,6 +223,7 @@
     editExpId = id;
     document.getElementById('expAmt').value = item.amt;
     document.getElementById('expDate').value = item.date;
+    document.getElementById('expNote').value = item.note || '';
     document.getElementById('expFormHeading').innerText = '✏️ पुरानी एंट्री बदलें';
     document.getElementById('expSaveBtn').innerText = '✔ बदलाव सेव करें';
   }
@@ -223,6 +231,7 @@
   function saveExpenseInsideBox() {
     const amt = Number(document.getElementById('expAmt').value);
     const date = document.getElementById('expDate').value;
+    const note = (activeCatId === 'personal') ? document.getElementById('expNote').value.trim() : '';
     if (!amt || amt <= 0) return alert('कृपया सही राशि लिखें');
     if (editExpId) {
       const idx = data.expenses.findIndex(e => e.id === editExpId);
@@ -230,6 +239,7 @@
         data.salary += data.expenses[idx].amt;
         data.expenses[idx].amt = amt;
         data.expenses[idx].date = date;
+        data.expenses[idx].note = note;
         data.salary -= amt;
       }
       editExpId = null;
@@ -237,9 +247,10 @@
       document.getElementById('expSaveBtn').innerText = '✔ बॉक्स में जोड़ें';
     } else {
       data.salary -= amt;
-      data.expenses.push({ id: Date.now(), cat: activeCatId, amt: amt, date: date });
+      data.expenses.push({ id: Date.now(), cat: activeCatId, amt: amt, date: date, note: note });
     }
     document.getElementById('expAmt').value = '';
+    document.getElementById('expNote').value = '';
     saveData();
     renderFolderHistory();
   }
@@ -358,7 +369,8 @@
       if (!exps.length) { list.innerHTML = '<p style="text-align:center;color:#64748b;font-weight:700;">इस महीने कोई खर्च नहीं है।</p>'; return; }
       exps.slice().reverse().forEach(e => {
         const cat = categories.find(c => c.id === e.cat) || { icon: '📦', name: 'खर्च' };
-        list.innerHTML += '<div class="history-item"><div><div class="h-title">' + cat.icon + ' ' + cat.name + '</div><div class="h-meta">📅 ' + e.date + '</div></div><div class="h-actions"><span class="h-amount" style="color:#dc2626;">-₹' + e.amt.toLocaleString('en-IN') + '</span><button type="button" class="del-btn" onclick="deleteExpense(' + e.id + ', true)">✕</button></div></div>';
+        const label = (e.cat === 'personal' && e.note) ? cat.icon + ' ' + e.note : cat.icon + ' ' + cat.name;
+        list.innerHTML += '<div class="history-item"><div><div class="h-title">' + label + '</div><div class="h-meta">📅 ' + e.date + '</div></div><div class="h-actions"><span class="h-amount" style="color:#dc2626;">-₹' + e.amt.toLocaleString('en-IN') + '</span><button type="button" class="del-btn" onclick="deleteExpense(' + e.id + ', true)">✕</button></div></div>';
       });
     }
   }
