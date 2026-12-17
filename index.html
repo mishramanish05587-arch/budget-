@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>बचत और खर्च</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: #f8fafc; color: #0f172a; padding-bottom: 24px; }
+    .header-wrap { padding: 8px 12px 2px; width: 100%; max-width: 540px; margin: 0 auto; }
+    header { width: 100%; background: linear-gradient(135deg, #fde68a 0%, #fbcfe8 50%, #bae6fd 100%); color: #1e1b4b; padding: 15px 10px; text-align: center; font-size: 22px; font-weight: 900; border-radius: 16px; border: 2px solid #e2e8f0; box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
+    .container { width: 100%; max-width: 540px; margin: 0 auto; padding: 10px 12px; }
+    .accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .card { background: #e0f2fe; color: #0c4a6e; border: 2px solid #7dd3fc; border-radius: 14px; padding: 12px 10px; cursor: pointer; }
+    .card.saving { background: #fce7f3; color: #831843; border: 2px solid #f9a8d4; }
+    .card-title { font-size: 13px; font-weight: 900; }
+    .amount { font-size: 21px; font-weight: 900; margin: 4px 0 6px; word-break: break-all; }
+    .tap-hint { font-size: 10px; font-weight: 800; background: #ffffff; color: #0f172a; padding: 3px 8px; border-radius: 6px; display: inline-block; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .section-title { font-size: 15px; font-weight: 900; margin: 4px 0 8px; color: #1e293b; }
+    .folders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .folder { border-radius: 14px; padding: 12px 10px; display: flex; flex-direction: column; justify-content: space-between; color: #0f172a; box-shadow: 0 2px 6px rgba(0,0,0,0.06); cursor: pointer; min-height: 102px; }
+    .folder-top { display: flex; align-items: center; gap: 8px; }
+    .folder-icon { font-size: 26px; background: #ffffff; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 10px; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .folder-name { font-size: 17px; font-weight: 900; line-height: 1.25; color: #0f172a; }
+    .folder-bottom { display: flex; justify-content: flex-end; align-items: center; margin-top: 8px; border-top: 1px solid rgba(0,0,0,0.08); padding-top: 6px; }
+    .folder-open-tag { font-size: 11px; font-weight: 900; background: #ffffff; color: #0f172a; padding: 3px 10px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .summary-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sum-box { border-radius: 14px; padding: 12px 10px; cursor: pointer; }
+    .sum-in { background: #dcfce7; color: #14532d; border: 2px solid #86efac; }
+    .sum-out { background: #fee2e2; color: #7f1d1d; border: 2px solid #fca5a5; }
+    .sum-title { font-size: 13px; font-weight: 900; }
+    .sum-amt { font-size: 19px; font-weight: 900; margin: 4px 0; }
+    .sum-sub { font-size: 10px; font-weight: 800; background: #ffffff; color: #0f172a; padding: 3px 7px; border-radius: 5px; display: inline-block; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); align-items: flex-end; justify-content: center; z-index: 30; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 16px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 2px solid #f1f5f9; margin-bottom: 10px; }
+    .modal-header h3 { margin: 0; font-size: 18px; font-weight: 900; }
+    .close-btn { background: #e2e8f0; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; font-weight: 900; cursor: pointer; }
+    .box-summary { background: #f8fafc; padding: 10px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border: 2px solid #e2e8f0; }
+    .box-summary span { font-size: 13px; font-weight: 800; color: #475569; }
+    .box-summary strong { font-size: 18px; font-weight: 900; }
+    .add-box-form { background: #f0fdf4; border: 2px solid #86efac; padding: 12px; border-radius: 14px; margin-bottom: 12px; }
+    .form-title { font-size: 14px; font-weight: 900; color: #166534; margin-bottom: 8px; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 3px; color: #334155; }
+    input { width: 100%; padding: 8px; border: 2px solid #cbd5e1; border-radius: 9px; font-size: 14px; font-weight: 700; background: #fff; }
+    .btn-add-inside { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #16a34a; color: white; font-size: 15px; font-weight: 900; cursor: pointer; margin-top: 8px; }
+    .history-title { font-size: 14px; font-weight: 900; margin: 10px 0 8px; }
+    .history-item { background: #f8fafc; padding: 9px 10px; border-radius: 10px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e2e8f0; }
+    .h-title { font-weight: 800; font-size: 13px; }
+    .h-meta { font-size: 11px; font-weight: 700; color: #64748b; margin-top: 2px; }
+    .h-actions { display: flex; align-items: center; gap: 5px; }
+    .h-amount { font-weight: 900; font-size: 15px; margin-right: 4px; }
+    .edit-btn { background: #dbeafe; border: none; color: #1d4ed8; border-radius: 6px; padding: 5px 7px; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .del-btn { background: #fee2e2; border: none; color: #dc2626; border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 900; cursor: pointer; }
+  </style>
+</head>
+<body>
+<div class="header-wrap"><header>💰 बचत और खर्च</header></div>
+
+<div class="container">
+  <div class="accounts">
+    <div class="card" onclick="openAccountBox('salary')">
+      <div class="card-title">💼 सैलरी अकाउंट</div>
+      <div class="amount" id="salaryBal">₹0</div>
+      <div class="tap-hint">+ जोड़ें / हिसाब देखें</div>
+    </div>
+    <div class="card saving" onclick="openAccountBox('saving')">
+      <div class="card-title">🐷 गुल्लक (सेविंग)</div>
+      <div class="amount" id="savingBal">₹0</div>
+      <div class="tap-hint">+ जमा करें / देखें</div>
+    </div>
+  </div>
+
+  <div class="section-title">📂 खर्च के बॉक्स (खोलने के लिए छुएं)</div>
+  <div class="folders" id="foldersGrid"></div>
+
+  <div class="section-title">📅 महीने का कुल हिसाब (कैलेंडर देखें)</div>
+  <div class="summary-boxes">
+    <div class="sum-box sum-in" onclick="openMonthlyBox('in')">
+      <div class="sum-title">📥 कुल जमा</div>
+      <div class="sum-amt" id="monthInTotal">₹0</div>
+      <div class="sum-sub">कैलेंडर से देखें ➔</div>
+    </div>
+    <div class="sum-box sum-out" onclick="openMonthlyBox('out')">
+      <div class="sum-title">📤 कुल खर्च</div>
+      <div class="sum-amt" id="monthOutTotal">₹0</div>
+      <div class="sum-sub">कैलेंडर से देखें ➔</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="folderModal">
+  <div class="modal-box">
+    <div class="modal-header"><h3 id="fModalTitle">📦 बॉक्स</h3><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+    <div class="box-summary"><span>इस बॉक्स में कुल खर्च:</span><strong id="fModalTotal" style="color:#dc2626;">₹0</strong></div>
+    <div class="add-box-form">
+      <div class="form-title" id="expFormHeading">➕ नया खर्च जोड़ें</div>
+      <div class="input-row">
+        <div><label>कितना पैसा (₹)</label><input type="number" id="expAmt" placeholder="500" /></div>
+        <div><label>तारीख़</label><input type="date" id="expDate" /></div>
+      </div>
+      <button type="button" class="btn-add-inside" id="expSaveBtn" onclick="saveExpenseInsideBox()">✔ बॉक्स में जोड़ें</button>
+    </div>
+    <div class="history-title">📋 पुरानी हिस्ट्री (बदलें या हटाएं)</div>
+    <div id="boxHistoryList"></div>
+  </div>
+</div>
+
+<div class="modal" id="accountModal">
+  <div class="modal-box">
+    <div class="modal-header"><h3 id="accModalTitle">💼 सैलरी अकाउंट</h3><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+    <div class="box-summary"><span>वर्तमान बैलेंस:</span><strong id="accModalTotal" style="color:#16a34a;">₹0</strong></div>
+    <div class="add-box-form" style="background:#eff6ff; border-color:#93c5fd;">
+      <div class="form-title" id="accFormTitle" style="color:#1e40af;">➕ पैसे जोड़ें</div>
+      <div class="input-row">
+        <div><label>राशि लिखें (₹)</label><input type="number" id="accAmt" placeholder="15000" /></div>
+        <div><label>तारीख़</label><input type="date" id="accDate" /></div>
+      </div>
+      <button type="button" class="btn-add-inside" id="accSaveBtn" style="background:#2563eb;" onclick="saveAccountInsideBox()">✔ जमा करें</button>
+    </div>
+    <div class="history-title">📋 जमा करने की हिस्ट्री (बदलें या हटाएं)</div>
+    <div id="accHistoryList"></div>
+  </div>
+</div>
+
+<div class="modal" id="monthlyModal">
+  <div class="modal-box">
+    <div class="modal-header"><h3 id="mModalTitle">📅 महीने का हिसाब</h3><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+    <div class="add-box-form" style="background:#f8fafc; border-color:#cbd5e1;">
+      <label>महीना चुनें (कैलेंडर)</label>
+      <input type="month" id="monthPicker" onchange="renderMonthlyReport()" />
+    </div>
+    <div class="box-summary"><span id="mSummaryLabel">इस महीने का कुल:</span><strong id="mModalTotal">₹0</strong></div>
+    <div id="monthlyHistoryList"></div>
+  </div>
+</div>
+<script>
+  const categories = [
+    { id: 'rent', name: 'रूम का किराया', icon: '🏠', bg: '#e0f2fe', border: '#7dd3fc' },
+    { id: 'personal', name: 'व्यक्तिगत ख़र्च', icon: '👤', bg: '#fce7f3', border: '#f9a8d4' },
+    { id: 'electricity', name: 'बिजली का बिल', icon: '💡', bg: '#fef9c3', border: '#fde047' },
+    { id: 'gas', name: 'गैस की रिफ़िल', icon: '🔥', bg: '#ffedd5', border: '#fdba74' },
+    { id: 'grocery', name: 'सब्ज़ी व राशन', icon: '🥦', bg: '#fefce8', border: '#bef264' },
+    { id: 'other', name: 'दवाई व अन्य', icon: '💊', bg: '#f3e8ff', border: '#d8b4fe' }
+  ];
+
+  let data = JSON.parse(localStorage.getItem('bachatAurKharchV5')) || {
+    salary: 0, saving: 0, expenses: [], accLogs: []
+  };
+
+  let activeCatId = null, activeAccType = 'salary', activeMonthlyType = 'in', editExpId = null, editAccId = null;
+
+  function getCurrentMonth() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  function saveData() {
+    localStorage.setItem('bachatAurKharchV5', JSON.stringify(data));
+    renderHome();
+  }
+
+  function renderHome() {
+    document.getElementById('salaryBal').innerText = '₹' + data.salary.toLocaleString('en-IN');
+    document.getElementById('savingBal').innerText = '₹' + data.saving.toLocaleString('en-IN');
+
+    const curMonth = getCurrentMonth();
+    const mIn = (data.accLogs || []).filter(l => l.type === 'salary' && (l.date || '').startsWith(curMonth)).reduce((s, l) => s + l.amt, 0);
+    const mOut = data.expenses.filter(e => (e.date || '').startsWith(curMonth)).reduce((s, e) => s + e.amt, 0);
+    document.getElementById('monthInTotal').innerText = '₹' + mIn.toLocaleString('en-IN');
+    document.getElementById('monthOutTotal').innerText = '₹' + mOut.toLocaleString('en-IN');
+
+    const grid = document.getElementById('foldersGrid');
+    grid.innerHTML = '';
+    categories.forEach(cat => {
+      const div = document.createElement('div');
+      div.className = 'folder';
+      div.style.background = cat.bg;
+      div.style.border = '2px solid ' + cat.border;
+      div.onclick = () => openFolderBox(cat.id);
+      div.innerHTML = '<div class="folder-top"><div class="folder-icon">' + cat.icon + '</div><div class="folder-name">' + cat.name + '</div></div><div class="folder-bottom"><div class="folder-open-tag">खोलें ➔</div></div>';
+      grid.appendChild(div);
+    });
+  }
+
+  function openFolderBox(catId) {
+    activeCatId = catId; editExpId = null;
+    const cat = categories.find(c => c.id === catId);
+    document.getElementById('fModalTitle').innerText = cat.icon + ' ' + cat.name;
+    document.getElementById('expFormHeading').innerText = '➕ नया खर्च जोड़ें';
+    document.getElementById('expSaveBtn').innerText = '✔ बॉक्स में जोड़ें';
+    document.getElementById('expAmt').value = '';
+    document.getElementById('expDate').valueAsDate = new Date();
+    renderFolderHistory();
+    document.getElementById('folderModal').classList.add('open');
+  }
+
+  function renderFolderHistory() {
+    const cat = categories.find(c => c.id === activeCatId);
+    const items = data.expenses.filter(e => e.cat === activeCatId);
+    document.getElementById('fModalTotal').innerText = '₹' + items.reduce((s, e) => s + e.amt, 0).toLocaleString('en-IN');
+    const list = document.getElementById('boxHistoryList');
+    list.innerHTML = items.length ? '' : '<p style="text-align:center;color:#64748b;font-weight:700;">अभी कोई खर्च नहीं है।</p>';
+    items.slice().reverse().forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.innerHTML = '<div><div class="h-title">' + cat.name + '</div><div class="h-meta">📅 ' + item.date + '</div></div><div class="h-actions"><span class="h-amount" style="color:#dc2626;">-₹' + item.amt.toLocaleString('en-IN') + '</span><button type="button" class="edit-btn" onclick="startEditExpense(' + item.id + ')">✏️</button><button type="button" class="del-btn" onclick="deleteExpense(' + item.id + ')">✕</button></div>';
+      list.appendChild(div);
+    });
+  }
+  function startEditExpense(id) {
+    const item = data.expenses.find(e => e.id === id);
+    if (!item) return;
+    editExpId = id;
+    document.getElementById('expAmt').value = item.amt;
+    document.getElementById('expDate').value = item.date;
+    document.getElementById('expFormHeading').innerText = '✏️ पुरानी एंट्री बदलें';
+    document.getElementById('expSaveBtn').innerText = '✔ बदलाव सेव करें';
+  }
+
+  function saveExpenseInsideBox() {
+    const amt = Number(document.getElementById('expAmt').value);
+    const date = document.getElementById('expDate').value;
+    if (!amt || amt <= 0) return alert('कृपया सही राशि लिखें');
+    if (editExpId) {
+      const idx = data.expenses.findIndex(e => e.id === editExpId);
+      if (idx > -1) {
+        data.salary += data.expenses[idx].amt;
+        data.expenses[idx].amt = amt;
+        data.expenses[idx].date = date;
+        data.salary -= amt;
+      }
+      editExpId = null;
+      document.getElementById('expFormHeading').innerText = '➕ नया खर्च जोड़ें';
+      document.getElementById('expSaveBtn').innerText = '✔ बॉक्स में जोड़ें';
+    } else {
+      data.salary -= amt;
+      data.expenses.push({ id: Date.now(), cat: activeCatId, amt: amt, date: date });
+    }
+    document.getElementById('expAmt').value = '';
+    saveData();
+    renderFolderHistory();
+  }
+
+  function deleteExpense(id, fromMonthly) {
+    const idx = data.expenses.findIndex(e => e.id === id);
+    if (idx > -1) {
+      data.salary += data.expenses[idx].amt;
+      data.expenses.splice(idx, 1);
+      saveData();
+      if (fromMonthly) renderMonthlyReport();
+      else renderFolderHistory();
+    }
+  }
+
+  function openAccountBox(type) {
+    activeAccType = type; editAccId = null;
+    document.getElementById('accAmt').value = '';
+    document.getElementById('accDate').valueAsDate = new Date();
+    document.getElementById('accModalTitle').innerText = type === 'salary' ? '💼 सैलरी अकाउंट' : '🐷 गुल्लक (सेविंग)';
+    document.getElementById('accFormTitle').innerText = type === 'salary' ? '➕ सैलरी जोड़ें' : '➕ गुल्लक में जमा करें (सैलरी से कटेगा)';
+    document.getElementById('accSaveBtn').innerText = '✔ जमा करें';
+    renderAccountHistory();
+    document.getElementById('accountModal').classList.add('open');
+  }
+
+  function renderAccountHistory() {
+    document.getElementById('accModalTotal').innerText = '₹' + (activeAccType === 'salary' ? data.salary : data.saving).toLocaleString('en-IN');
+    const logs = (data.accLogs || []).filter(l => l.type === activeAccType);
+    const list = document.getElementById('accHistoryList');
+    list.innerHTML = logs.length ? '' : '<p style="text-align:center;color:#64748b;font-weight:700;">अभी कोई रिकॉर्ड नहीं है।</p>';
+    const label = activeAccType === 'salary' ? 'सैलरी जमा' : 'गुल्लक में जमा';
+    logs.slice().reverse().forEach(log => {
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.innerHTML = '<div><div class="h-title">' + label + '</div><div class="h-meta">📅 ' + log.date + '</div></div><div class="h-actions"><span class="h-amount" style="color:#16a34a;">+₹' + log.amt.toLocaleString('en-IN') + '</span><button type="button" class="edit-btn" onclick="startEditAccount(' + log.id + ')">✏️</button><button type="button" class="del-btn" onclick="deleteAccountLog(' + log.id + ')">✕</button></div>';
+      list.appendChild(div);
+    });
+  }
+
+  function startEditAccount(id) {
+    const item = data.accLogs.find(l => l.id === id);
+    if (!item) return;
+    editAccId = id;
+    document.getElementById('accAmt').value = item.amt;
+    document.getElementById('accDate').value = item.date;
+    document.getElementById('accFormTitle').innerText = '✏️ पुरानी एंट्री बदलें';
+    document.getElementById('accSaveBtn').innerText = '✔ बदलाव सेव करें';
+  }
+
+  function saveAccountInsideBox() {
+    const amt = Number(document.getElementById('accAmt').value);
+    const date = document.getElementById('accDate').value;
+    if (!amt || amt <= 0) return alert('कृपया सही राशि लिखें');
+    if (!data.accLogs) data.accLogs = [];
+    if (editAccId) {
+      const idx = data.accLogs.findIndex(l => l.id === editAccId);
+      if (idx > -1) {
+        const old = data.accLogs[idx];
+        if (old.type === 'salary') { data.salary = data.salary - old.amt + amt; }
+        else { data.saving = data.saving - old.amt + amt; data.salary = data.salary + old.amt - amt; }
+        data.accLogs[idx].amt = amt;
+        data.accLogs[idx].date = date;
+      }
+      editAccId = null;
+      document.getElementById('accFormTitle').innerText = activeAccType === 'salary' ? '➕ सैलरी जोड़ें' : '➕ गुल्लक में जमा करें (सैलरी से कटेगा)';
+      document.getElementById('accSaveBtn').innerText = '✔ जमा करें';
+    } else {
+      if (activeAccType === 'salary') { data.salary += amt; }
+      else { data.salary -= amt; data.saving += amt; }
+      data.accLogs.push({ id: Date.now(), type: activeAccType, amt: amt, date: date });
+    }
+    document.getElementById('accAmt').value = '';
+    saveData();
+    renderAccountHistory();
+  }
+
+  function deleteAccountLog(id, fromMonthly) {
+    const idx = data.accLogs.findIndex(l => l.id === id);
+    if (idx > -1) {
+      const item = data.accLogs[idx];
+      if (item.type === 'salary') { data.salary -= item.amt; }
+      else { data.saving -= item.amt; data.salary += item.amt; }
+      data.accLogs.splice(idx, 1);
+      saveData();
+      if (fromMonthly) renderMonthlyReport();
+      else renderAccountHistory();
+    }
+  }
+
+  function openMonthlyBox(type) {
+    activeMonthlyType = type;
+    document.getElementById('monthPicker').value = getCurrentMonth();
+    document.getElementById('mModalTitle').innerText = type === 'in' ? '📥 कुल जमा (कैलेंडर)' : '📤 कुल खर्च (कैलेंडर)';
+    document.getElementById('mSummaryLabel').innerText = type === 'in' ? 'इस महीने कुल जमा:' : 'इस महीने कुल खर्च:';
+    renderMonthlyReport();
+    document.getElementById('monthlyModal').classList.add('open');
+  }
+
+  function renderMonthlyReport() {
+    const month = document.getElementById('monthPicker').value;
+    const list = document.getElementById('monthlyHistoryList');
+    list.innerHTML = '';
+    if (activeMonthlyType === 'in') {
+      const logs = (data.accLogs || []).filter(l => l.type === 'salary' && (l.date || '').startsWith(month));
+      document.getElementById('mModalTotal').style.color = '#16a34a';
+      document.getElementById('mModalTotal').innerText = '₹' + logs.reduce((s, l) => s + l.amt, 0).toLocaleString('en-IN');
+      if (!logs.length) { list.innerHTML = '<p style="text-align:center;color:#64748b;font-weight:700;">इस महीने कोई जमा नहीं है।</p>'; return; }
+      logs.slice().reverse().forEach(l => {
+        list.innerHTML += '<div class="history-item"><div><div class="h-title">💼 सैलरी जमा</div><div class="h-meta">📅 ' + l.date + '</div></div><div class="h-actions"><span class="h-amount" style="color:#16a34a;">+₹' + l.amt.toLocaleString('en-IN') + '</span><button type="button" class="del-btn" onclick="deleteAccountLog(' + l.id + ', true)">✕</button></div></div>';
+      });
+    } else {
+      const exps = data.expenses.filter(e => (e.date || '').startsWith(month));
+      document.getElementById('mModalTotal').style.color = '#dc2626';
+      document.getElementById('mModalTotal').innerText = '₹' + exps.reduce((s, e) => s + e.amt, 0).toLocaleString('en-IN');
+      if (!exps.length) { list.innerHTML = '<p style="text-align:center;color:#64748b;font-weight:700;">इस महीने कोई खर्च नहीं है।</p>'; return; }
+      exps.slice().reverse().forEach(e => {
+        const cat = categories.find(c => c.id === e.cat) || { icon: '📦', name: 'खर्च' };
+        list.innerHTML += '<div class="history-item"><div><div class="h-title">' + cat.icon + ' ' + cat.name + '</div><div class="h-meta">📅 ' + e.date + '</div></div><div class="h-actions"><span class="h-amount" style="color:#dc2626;">-₹' + e.amt.toLocaleString('en-IN') + '</span><button type="button" class="del-btn" onclick="deleteExpense(' + e.id + ', true)">✕</button></div></div>';
+      });
+    }
+  }
+
+  function closeModals() {
+    document.getElementById('folderModal').classList.remove('open');
+    document.getElementById('accountModal').classList.remove('open');
+    document.getElementById('monthlyModal').classList.remove('open');
+  }
+
+  renderHome();
+</script>
+</body>
+</html>
