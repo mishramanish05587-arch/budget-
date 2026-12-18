@@ -10,8 +10,6 @@
     .header-wrap { padding: 8px 12px 2px; width: 100%; max-width: 540px; margin: 0 auto; }
     header { width: 100%; background: linear-gradient(135deg, #fde68a 0%, #fbcfe8 50%, #bae6fd 100%); color: #1e1b4b; padding: 13px 10px; text-align: center; font-size: 21px; font-weight: 900; border-radius: 15px; border: 2px solid #e2e8f0; box-shadow: 0 3px 8px rgba(0,0,0,0.05); }
     .container { width: 100%; max-width: 540px; margin: 0 auto; padding: 8px 12px; }
-
-    /* ऊपर के 2 कार्ड: बजट बैंक और बचत बैंक */
     .accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .card { background: #e0f2fe; color: #0c4a6e; border: 2px solid #7dd3fc; border-radius: 14px; padding: 11px 10px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; min-height: 76px; }
     .card.saving { background: #fce7f3; color: #831843; border: 2px solid #f9a8d4; }
@@ -21,22 +19,16 @@
     .mk-text { font-size: 12px; font-weight: 900; color: #0369a1; line-height: 1.15; }
     .pnb-logo { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, #a21c34, #fbbf24); color: #ffffff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; letter-spacing: -0.5px; }
     .pnb-text { font-size: 11px; font-weight: 900; color: #831843; line-height: 1.15; }
-
-    /* 10 कॉम्पैक्ट खर्च के बॉक्स */
     .section-title { font-size: 14px; font-weight: 900; margin: 4px 0 8px; color: #1e293b; }
     .folders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .folder { border-radius: 13px; padding: 10px 9px; display: flex; align-items: center; gap: 8px; color: #0f172a; box-shadow: 0 2px 5px rgba(0,0,0,0.05); cursor: pointer; min-height: 62px; }
     .folder-icon { font-size: 22px; background: #ffffff; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 9px; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .folder-name { font-size: 15px; font-weight: 900; line-height: 1.2; color: #0f172a; }
-
-    /* नीचे के 2 कैलेंडर बॉक्स */
     .summary-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .sum-box { border-radius: 14px; padding: 12px 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 58px; }
     .sum-in { background: #dcfce7; color: #14532d; border: 2px solid #86efac; }
     .sum-out { background: #fee2e2; color: #7f1d1d; border: 2px solid #fca5a5; }
     .sum-title { font-size: 16px; font-weight: 900; }
-
-    /* पॉप-अप बॉक्स */
     .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); align-items: flex-end; justify-content: center; z-index: 30; }
     .modal.open { display: flex; }
     .modal-box { background: #fff; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 16px; }
@@ -83,10 +75,10 @@
     </div>
   </div>
 
-  <div class="section-title">📂 खर्च के बॉक्स</div>
+  <div class="section-title">📂 खर्च के बॉक्स (इस महीने का हिसाब)</div>
   <div class="folders" id="foldersGrid"></div>
 
-  <div class="section-title">📅 महीने का कुल हिसाब</div>
+  <div class="section-title">📅 महीने का कुल हिसाब (पुराने महीने भी देखें)</div>
   <div class="summary-boxes">
     <div class="sum-box sum-in" onclick="openMonthlyBox('in')">
       <div class="sum-title">📥 कुल जमा</div>
@@ -100,7 +92,7 @@
 <div class="modal" id="folderModal">
   <div class="modal-box">
     <div class="modal-header"><h3 id="fModalTitle">📦 बॉक्स</h3><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
-    <div class="box-summary"><span>इस बॉक्स में कुल खर्च:</span><strong id="fModalTotal" style="color:#dc2626;">₹0</strong></div>
+    <div class="box-summary"><span>इस महीने इस बॉक्स का खर्च:</span><strong id="fModalTotal" style="color:#dc2626;">₹0</strong></div>
     <div class="add-box-form">
       <div class="form-title" id="expFormHeading">➕ नया खर्च जोड़ें</div>
       <div class="input-row">
@@ -113,7 +105,7 @@
       </div>
       <button type="button" class="btn-add-inside" id="expSaveBtn" onclick="saveExpenseInsideBox()">✔ बॉक्स में जोड़ें</button>
     </div>
-    <div class="history-title">📋 पुरानी हिस्ट्री (बदलें या हटाएं)</div>
+    <div class="history-title">📋 इस महीने की हिस्ट्री (पुराना कैलेंडर में सुरक्षित है)</div>
     <div id="boxHistoryList"></div>
   </div>
 </div>
@@ -216,10 +208,11 @@
 
   function renderFolderHistory() {
     const cat = categories.find(c => c.id === activeCatId);
-    const items = data.expenses.filter(e => e.cat === activeCatId);
+    const curMonth = getCurrentMonth();
+    const items = data.expenses.filter(e => e.cat === activeCatId && (e.date || '').startsWith(curMonth));
     document.getElementById('fModalTotal').innerText = '₹' + items.reduce((s, e) => s + e.amt, 0).toLocaleString('en-IN');
     const list = document.getElementById('boxHistoryList');
-    list.innerHTML = items.length ? '' : '<p style="text-align:center;color:#64748b;font-weight:700;">अभी कोई खर्च नहीं है।</p>';
+    list.innerHTML = items.length ? '' : '<p style="text-align:center;color:#64748b;font-weight:700;">इस महीने अभी कोई खर्च नहीं है।</p>';
     items.slice().reverse().forEach(item => {
       const titleText = item.note ? item.note : cat.name;
       const div = document.createElement('div');
@@ -227,7 +220,8 @@
       div.innerHTML = '<div><div class="h-title">' + titleText + '</div><div class="h-meta">📅 ' + formatDateDisplay(item.date) + '</div></div><div class="h-actions"><span class="h-amount" style="color:#dc2626;">-₹' + item.amt.toLocaleString('en-IN') + '</span><button type="button" class="edit-btn" onclick="startEditExpense(' + item.id + ')">✏️</button><button type="button" class="del-btn" onclick="deleteExpense(' + item.id + ')">✕</button></div>';
       list.appendChild(div);
     });
-  }  function startEditExpense(id) {
+  }
+  function startEditExpense(id) {
     const item = data.expenses.find(e => e.id === id);
     if (!item) return;
     editExpId = id;
@@ -403,4 +397,3 @@
 </script>
 </body>
 </html>
-
