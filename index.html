@@ -59,7 +59,7 @@
 
 <div class="container">
   <div class="accounts">
-      <div class="card" onclick="openAccountBox('budget')">
+      <div class="card" onclick="openAccountBox('salary')">
     <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
       <span>बजट बैंक</span>
       <span id="budgetCardBal" style="color: #008000; font-size: 14px;">₹0</span>
@@ -294,7 +294,7 @@
 
   function renderAccountHistory() {
     document.getElementById('accModalTotal').innerText = '₹' + (activeAccType === 'salary' ? data.salary : data.saving).toLocaleString('en-IN');
-    if (activeAccType === 'budget') { document.getElementById('budgetCardBal').innerText = document.getElementById('accModalTotal').innerText; }
+    if (activeAccType === 'salary') { document.getElementById('budgetCardBal').innerText = document.getElementById('accModalTotal').innerText; }
     const logs = (data.accLogs || []).filter(l => l.type === activeAccType);
     const list = document.getElementById('accHistoryList');
     list.innerHTML = logs.length ? '' : '<p style="text-align:center;color:#64748b;font-weight:700;">अभी कोई रिकॉर्ड नहीं है।</p>';
