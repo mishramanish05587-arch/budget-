@@ -55,6 +55,16 @@
   </style>
 </head>
 <body>
+  <div id="pinLockScreen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1d3557; z-index: 99999; display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: sans-serif;">
+  <div style="background: #ffffff; color: #1d3557; padding: 25px; border-radius: 15px; width: 82%; max-width: 300px; text-align: center;">
+    <h3 style="margin-top: 0;">सुरक्षा पिन दर्ज करें</h3>
+    <p style="font-size: 13px; color: #666;">बजट ऐप खोलने के लिए 4 अंकों का पिन डालें</p>
+    <input type="password" id="pinInputBox" maxlength="4" inputmode="numeric" placeholder="****" style="width: 100%; padding: 12px; font-size: 20px; text-align: center; letter-spacing: 8px; border: 2px solid #8ecae6; border-radius: 8px; box-sizing: border-box; margin-bottom: 15px;">
+    <button onclick="checkAppPin()" style="width: 100%; padding: 12px; background: #0077b6; color: #ffffff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;">अनलॉक करें</button>
+    <p id="pinErrorMsg" style="color: red; font-size: 13px; margin-top: 10px; display: none;">गलत पिन! कृपया सही पिन डालें।</p>
+  </div>
+</div>
+
 <div class="header-wrap"><header>💰 बचत और खर्च</header></div>
 
 <div class="container">
