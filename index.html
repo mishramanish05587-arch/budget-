@@ -55,6 +55,7 @@
   </style>
 </head>
 <body>
+
 <div id="pinLockScreen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1d3557; z-index: 99999; display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: sans-serif;">
   <div style="background: #ffffff; color: #1d3557; padding: 25px; border-radius: 15px; width: 82%; max-width: 300px; text-align: center;">
     <h3 style="margin-top: 0;">सुरक्षा पिन दर्ज करें</h3>
@@ -72,22 +73,20 @@
 
 <div class="container">
   <div class="accounts">
-      <div class="card" onclick="openAccountBox('salary')">
-    <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
-      <span>बजट बैंक</span>
-      <span id="budgetCardBal" style="color: #008000; font-size: 14px;">₹0</span>
-    </div>
-    
-                <a href="https://www.mobikwik.com" 
-       target="_blank" 
-       onclick="event.stopPropagation();" 
-       class="wallet-row" 
-       style="text-decoration: none; display: inline-flex; align-items: center; background: #ffffff; padding: 4px 8px; border-radius: 6px; margin-top: 6px; border: 1px solid #bde0fe;">
-      <span class="mk-logo">M</span>
-      <span class="mk-text">MobiKwik वॉलेट &gt;</span>
-    </a>
-
+    <div class="card" onclick="openAccountBox('salary')">
+      <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>बजट बैंक</span>
+        <span id="budgetCardBal" style="color: #008000; font-size: 15px;">₹0</span>
       </div>
+      <a href="https://mobikwik.com" 
+         target="_blank" 
+         onclick="event.stopPropagation();" 
+         class="wallet-row" 
+         style="text-decoration: none; display: inline-flex; align-items: center; background: #ffffff; padding: 4px 8px; border-radius: 6px; margin-top: 6px; border: 1px solid #bde0fe;">
+        <span class="mk-logo">M</span>
+        <span class="mk-text">MobiKwik वॉलेट &gt;</span>
+      </a>
+    </div>
     <div class="card saving" onclick="openAccountBox('saving')">
       <div class="card-title">🏦 बचत बैंक</div>
       <div class="wallet-row">
@@ -202,6 +201,10 @@
   }
 
   function renderHome() {
+    const balEl = document.getElementById('budgetCardBal');
+    if (balEl) {
+      balEl.innerText = '₹' + Number(data.salary || 0).toLocaleString('en-IN');
+    }
     const grid = document.getElementById('foldersGrid');
     grid.innerHTML = '';
     categories.forEach(cat => {
@@ -214,7 +217,6 @@
       grid.appendChild(div);
     });
   }
-
   function openFolderBox(catId) {
     activeCatId = catId; editExpId = null;
     const cat = categories.find(c => c.id === catId);
@@ -243,6 +245,7 @@
       list.appendChild(div);
     });
   }
+
   function startEditExpense(id) {
     const item = data.expenses.find(e => e.id === id);
     if (!item) return;
@@ -307,7 +310,9 @@
 
   function renderAccountHistory() {
     document.getElementById('accModalTotal').innerText = '₹' + (activeAccType === 'salary' ? data.salary : data.saving).toLocaleString('en-IN');
-    if (activeAccType === 'salary') { document.getElementById('budgetCardBal').innerText = document.getElementById('accModalTotal').innerText; }
+    if (activeAccType === 'salary') {
+      document.getElementById('budgetCardBal').innerText = document.getElementById('accModalTotal').innerText;
+    }
     const logs = (data.accLogs || []).filter(l => l.type === activeAccType);
     const list = document.getElementById('accHistoryList');
     list.innerHTML = logs.length ? '' : '<p style="text-align:center;color:#64748b;font-weight:700;">अभी कोई रिकॉर्ड नहीं है।</p>';
